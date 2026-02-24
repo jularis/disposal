@@ -66,7 +66,7 @@
   </style>
 
         <!-- Inner Bnner -->
-        <section class="banner-parallax overlay-dark" data-image-src="images/inner-banner.jpg" data-parallax="scroll">
+        <section class="banner-parallax overlay-dark" data-image-src="{{ asset('public/imgs/default-image.jpg') }}" data-parallax="scroll">
         <div class="inner-banner">
             <h3><?php echo stripslashes($res->nom);?></h3>
             <ul class="tm-breadcrum">
@@ -134,29 +134,14 @@
                                                                                     <div class="col-md-6">
                                                                                         <div class="row mb-4">
                                                                                             <div class="col-md-12 image-box"  id="lightgallery">
-                                                                                                @if($res->image)
-                                                                                                <span data-exthumbimage="{{ asset('storage/app/public/'.$res->image) }}" data-src="{{ asset('storage/app/public/'.$res->image) }}" class="icon-bx-xs check-km" title="<?php echo stripslashes($pageTitle);?>">
-                                                                                                    <a href="javascript:void();" class=""> <img src="{{ asset('storage/app/public/'.$res->image) }}" alt="images" onerror="this.onerror=null;this.src='{{ asset('storage/app/public/no_image_available.jpg') }}';"></a>
-                                                                                                  </span>
-                                                                                                @else
-                                                                                                <img src="{{ asset('storage/app/public/no_image_available.jpg') }}" alt="">
-                                                                                                @endif
-                                                                                                <?php
-                                                                                                if($res->images)
-                                                                                                {
-                                                                                                    $i=0; $images = json_decode($res->images);
-                                                                                                    foreach($images as $datas)
-                                                                                                    {
-                                                                                                        ?>
-                                                                                                        <span data-exthumbimage="{{asset('storage/app/public/'.$datas)}}" data-src="{{asset('storage/app/public/'.$datas)}}" class="icon-bx-xs check-km" title="<?php echo stripslashes($pageTitle);?>" style="width: 20%;float:left;">
-                                                                                                            <a href="javascript:void();" class=""> <img src="{{asset('storage/app/public/'.$datas)}}" alt="images" onerror="this.onerror=null;this.src='{{ asset('storage/app/public/no_image_available.jpg') }}';"></a>
-                                                                                                        </span>
-
-                                                                                                                <?php
-                                                                                                        $i++;
-                                                                                                        }
-                                                                                                    }
-                                                                                                ?>
+                                                                                              <span data-exthumbimage="{{ $res->primary_image_url }}" data-src="{{ $res->primary_image_url }}" class="icon-bx-xs check-km" title="<?php echo stripslashes($pageTitle);?>">
+                                                                                                <a href="javascript:void();" class=""> <img src="{{ $res->primary_image_url }}" alt="images" onerror="this.onerror=null;this.src='{{ asset('public/imgs/default-image.jpg') }}';"></a>
+                                                                                              </span>
+                                                                                              @foreach($res->gallery_images as $galleryImage)
+                                                                                                <span data-exthumbimage="{{ asset('storage/app/public/'.$galleryImage) }}" data-src="{{ asset('storage/app/public/'.$galleryImage) }}" class="icon-bx-xs check-km" title="<?php echo stripslashes($pageTitle);?>" style="width: 20%;float:left;">
+                                                                                                  <a href="javascript:void();" class=""> <img src="{{ asset('storage/app/public/'.$galleryImage) }}" alt="images" onerror="this.onerror=null;this.src='{{ asset('public/imgs/default-image.jpg') }}';"></a>
+                                                                                                </span>
+                                                                                              @endforeach
 
                                                                                             </div>
                                                                                             <div class="col-md-12">

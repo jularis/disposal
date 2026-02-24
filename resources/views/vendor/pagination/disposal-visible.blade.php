@@ -3,11 +3,11 @@
         <ul class="pagination" style="margin: 0; white-space: nowrap;">
             @if ($paginator->onFirstPage())
                 <li class="disabled" aria-disabled="true">
-                    <span style="font-weight: 600;">Précédent</span>
+                    <span style="font-weight: 600; background-color: #e3f0ff; color: #7a93b0; border: 1px solid #b7d3f5;">Précédent</span>
                 </li>
             @else
                 <li>
-                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" style="font-weight: 600;">Précédent</a>
+                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" style="font-weight: 600; background-color: #0d6efd !important; color: #ffffff !important; border: 1px solid #0d6efd !important;">Précédent</a>
                 </li>
             @endif
 
@@ -29,11 +29,11 @@
 
             @if ($paginator->hasMorePages())
                 <li>
-                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" style="font-weight: 600;">Suivant</a>
+                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" style="font-weight: 600; background-color: #0d6efd !important; color: #ffffff !important; border: 1px solid #0d6efd !important;">Suivant</a>
                 </li>
             @else
                 <li class="disabled" aria-disabled="true">
-                    <span style="font-weight: 600;">Suivant</span>
+                    <span style="font-weight: 600; background-color: #e3f0ff; color: #7a93b0; border: 1px solid #b7d3f5;">Suivant</span>
                 </li>
             @endif
         </ul>

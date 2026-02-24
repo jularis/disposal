@@ -104,6 +104,10 @@ class DisposalController extends Controller
 
         $data['res'] = DisposalArticle::where('slug',$slug)->with('lot')->first();
 
+        if (!$data['res']) {
+            abort(404);
+        }
+
         $data['pageTitle'] = $data['res']->nom;
         return view('disposal.show',$data);
 

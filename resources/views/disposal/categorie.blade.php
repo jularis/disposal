@@ -58,7 +58,7 @@
     }
   </style>
         <!-- Inner Bnner -->
-        <section class="banner-parallax overlay-dark" data-image-src="images/inner-banner.jpg" data-parallax="scroll">
+        <section class="banner-parallax overlay-dark" data-image-src="{{ asset('public/imgs/default-image.jpg') }}" data-parallax="scroll">
         <div class="inner-banner">
             <h3>{{ $pageTitle }}</h3>
             <ul class="tm-breadcrum">
@@ -259,11 +259,7 @@ use App\Models\Encherissement;
                                             <div class="col-md-3">
                                                 <div class="row mb-3">
                                                     <div class="col-md-12 image-box">
-                                                        @if($data->image)
-                                                        <img src="{{ asset('storage/app/public/'.$data->image) }}" alt="" onerror="this.onerror=null;this.src='{{ asset('storage/app/public/no_image_available.jpg') }}';">
-                                                        @else
-                                                        <img src="{{ asset('storage/app/public/no_image_available.jpg') }}" alt="">
-                                                        @endif
+                                                        <img src="{{ $data->primary_image_url }}" alt="" onerror="this.onerror=null;this.src='{{ asset('public/imgs/default-image.jpg') }}';">
                                                         <a href="<?php echo url('disposal-categorie/'.$data->lot->slug.'/'.$data->slug); ?>"> <button class="view-button">VOIR CET ARTICLE</button></a>
                                                     </div>
                                                   </div>
