@@ -219,7 +219,16 @@
                     </div>
 
 
-                    {{ $res->links() }}
+          <div class="col-sm-12 col-xs-12 p-30 white-bg" style="padding-top: 10px; padding-bottom: 10px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:nowrap; overflow-x:auto;">
+              <div style="color: #5f7182; white-space: nowrap;">
+                Affichage de {{ $res->firstItem() ?? 0 }} à {{ $res->lastItem() ?? 0 }} sur {{ $res->total() }} article(s)
+              </div>
+              <div style="white-space: nowrap; margin-left: auto;">
+                {{ $res->onEachSide(1)->links('vendor.pagination.disposal-visible') }}
+              </div>
+            </div>
+          </div>
                         <!-- latest  news slider -->
                             <?php
 use Carbon\Carbon;
@@ -332,7 +341,11 @@ use App\Models\Encherissement;
         }
            ?>
 
-{{ $res->links() }}
+        <div class="col-sm-12 col-xs-12 p-30 white-bg" style="padding-top: 10px;">
+          <div class="text-center">
+            {{ $res->onEachSide(1)->links('vendor.pagination.disposal-visible') }}
+          </div>
+        </div>
                 </div>
                 <!-- Main Content Row -->
 

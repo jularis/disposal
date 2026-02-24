@@ -90,7 +90,7 @@ class DisposalController extends Controller
         ->when(request()->nom, function ($query, $nom) {
             $query->where('nom', $nom);
         })
-        ->with('lot')->paginate(100);
+        ->with('lot')->paginate(20)->withQueryString();
 
         $data['pageTitle'] = $categ->name;
         return view('disposal.categorie',$data);
