@@ -232,7 +232,6 @@
                         <!-- latest  news slider -->
                             <?php
 use Carbon\Carbon;
-use App\Models\Encherissement;
                 if(isset($res) && count($res))
                 {
 
@@ -242,12 +241,6 @@ use App\Models\Encherissement;
                     $dateButoir = Carbon::parse($data->lot->date_cloture);
                     $aujourdhui = Carbon::now();
                     $joursRestants = $aujourdhui->diffInDays($dateButoir);
-                    $offre_eleve = Encherissement::select('encherisseur_offre')-> where('disposal_articles_id',$data->id)->orderby('encherisseur_offre','desc')->first();
-                                                            if($offre_eleve){
-                                                                $montantBase = $offre_eleve->encherisseur_offre;
-                                                            }else{
-                                                                $montantBase = $data->prix;
-                                                            }
                 ?>
                             <!-- Post List -->
                                 <!-- thumbnail -->
@@ -278,23 +271,6 @@ use App\Models\Encherissement;
                                         <div class="status">🔨 ACTIF</div>
                                         @endif
                                                   </div>
-                                                   <div class="col-md-4">
-                                                  <label class="form-label fw-bold">Prix initial</label>
-
-                                                  <div class="input-group">
-                                                <div class="form-control input text-center" style="padding-top: 10px;background-color: #eeeeee;">{{ number_format($data->prix,0,""," ") }}</div>
-                                                <span class="input-group-addon left" style="background-color: #eeeeee;"> FCFA</span>
-                                                </div>
-                                                   </div>
-                                                <div class="col-md-4">
-                                                  <label class="form-label fw-bold">Meilleur Offre</label>
-
-                                                  <div class="input-group">
-                                                <div class="form-control input text-center" style="padding-top: 10px;">{{ number_format($montantBase,0,""," ") }}</div>
-                                                <span class="input-group-addon left" style="background-color: #eeeeee;"> FCFA</span>
-                                                </div>
-
-                                                </div>
                                                 <div class="col-md-4">
                                                   <label class="form-label fw-bold">État</label>
                                                   <div class="input-group">
@@ -311,6 +287,22 @@ use App\Models\Encherissement;
                                                 </div>
 
 
+                                                </div>
+                                                <div class="col-md-4">
+                                                  <label class="form-label fw-bold">Meilleur prix</label>
+                                                  <div class="input-group">
+                                                    <span class="input-group-addon left" style="background-color: #eeeeee;"><i class="fa fa-gavel"></i></span>
+                                                    <div class="form-control input text-center align-items-center" style="padding-top: 10px;">
+                                                      @if($data->encherissements_max_encherisseur_offre !== null)
+                                                        {{ number_format((float) $data->encherissements_max_encherisseur_offre, 0, ',', ' ') }}
+                                                      @else
+                                                        Aucune offre
+                                                      @endif
+                                                    </div>
+                                                    @if($data->encherissements_max_encherisseur_offre !== null)
+                                                      <span class="input-group-addon left" style="background-color: #eeeeee;">FCFA</span>
+                                                    @endif
+                                                  </div>
                                                 </div>
                                               </div>
 

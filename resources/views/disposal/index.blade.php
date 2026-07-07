@@ -115,13 +115,14 @@ use Carbon\Carbon;
                     $dateButoir = Carbon::parse($data->date_cloture);
                     $aujourdhui = Carbon::now();
                     $joursRestants = $aujourdhui->diffInDays($dateButoir);
+                    $lotActif = strtoupper((string) $data->statut) === 'ACTIVE';
                 ?>
                             <!-- Post List -->
                                 <!-- thumbnail -->
                                 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 p-30">
                                     <div class="card light-shadow white-bg row">
                                         <div class="col-md-12 col-lg-12">
-                                            @if($aujourdhui > $dateButoir)
+                                            @if(!$lotActif)
                                         <div class="statusoff">🔨 INACTIF</div>
                                         @else
                                         <div class="status">🔨 ACTIF</div>
@@ -135,7 +136,7 @@ use Carbon\Carbon;
                                                         @endif
                                         </div>
                                         <div class="col-md-8 col-lg-8">
-                                             @if($aujourdhui > $dateButoir)
+                                             @if(!$lotActif)
                                         <div class="title">{{ $data->name }}</div>
                                         @else
                                         <a href="<?php echo url('disposal-categorie/'.$data->slug); ?>"><div class="title">{{ $data->name }}</div></a>

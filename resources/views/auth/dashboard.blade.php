@@ -9,7 +9,6 @@
         !empty($user->prenom),
         !empty($user->email),
         !empty($user->phone),
-        !empty($user->cni_number),
     ];
 
     $profileCompletion = (int) round((array_sum($profileFields) / count($profileFields)) * 100);
@@ -348,8 +347,11 @@
                     <ul class="action-list">
                         <li><a class="quick-link" href="{{ route('profile.edit') }}">Modifier mon profil</a></li>
                         <li><a class="quick-link" href="{{ route('account.offers') }}">Voir mes offres de Disposal</a></li>
-                        @if (strtolower((string) $user->email) === 'julius.kouame@rescue.org')
+                        @if (strtolower((string) $user->email) === 'julius.kouame@rescue.org' || strtolower((string) $user->email) === 'aichaceline.bamba@rescue.org')
                             <li><a class="quick-link" href="{{ route('account.article-rankings') }}">Voir le classement des enchérisseurs</a></li>
+                        @endif
+                        @if (strtolower((string) $user->email) === 'julius.kouame@rescue.org')
+                            <li><a class="quick-link" href="{{ route('tirage-disposal.index') }}">Tirage au sort Disposal</a></li>
                         @endif
                         <li><a class="quick-link" href="{{ route('disposal-categorie.index') }}">Voir les catégories de Disposal</a></li>
                         <li><a class="quick-link" href="{{ route('contacts.index') }}">Contacter le support</a></li>

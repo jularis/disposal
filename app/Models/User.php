@@ -23,7 +23,6 @@ class User extends \TCG\Voyager\Models\User
         'role_id',
         'email',
         'phone',
-        'cni_number',
         'password',
     ];
 

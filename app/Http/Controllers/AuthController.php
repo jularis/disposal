@@ -11,6 +11,46 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    private const ALLOWED_PERSONAL_EMAIL = 'juliuskouame@gmail.com';
+    private const BLOCKED_REGISTRATION_EMAILS = [
+        'mohamed.kadjo@rescue.org',
+        'climbieryanickl.henri@rescue.org',
+        'parfait.dion@rescue.org',
+        'henribanny.attiey@rescue.org',
+        'elvire.yapo@rescue.org',
+        'patricecomoe.boa@rescue.org',
+        'rodrigue.kamonou@rescue.org',
+        'marielionella.ouedraogo@rescue.org',
+        'samantha.zouankouan@rescue.org',
+        'alexandra.don@rescue.org',
+        'henry.fayiah@rescue.org',
+        'abraham.kamara@rescue.org',
+        'alice.crochet@rescue.org',
+        'nina.taka@rescue.org',
+        'desire.zongo@rescue.org',
+    ];
+
+    private function isAllowedEmail(string $email): bool
+    {
+        $email = strtolower(trim($email));
+
+        return str_ends_with($email, '@rescue.org')
+            || $email === self::ALLOWED_PERSONAL_EMAIL;
+    }
+
+    private function isBlockedRegistrationEmail(string $email): bool
+    {
+        return in_array(strtolower(trim($email)), self::BLOCKED_REGISTRATION_EMAILS, true);
+    }
+
+    private function canViewArticleRankings(?string $email): bool
+    {
+        return in_array(strtolower(trim((string) $email)), [
+            'julius.kouame@rescue.org',
+            'aichaceline.bamba@rescue.org',
+        ], true);
+    }
+
     /**
      * Show the login form.
      */
@@ -28,7 +68,16 @@ class AuthController extends Controller
      */
     public function login(Request $request)
     {
-        $credentials = $request->only('email', 'password');
+        $credentials = $request->validate([
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        if (! $this->isAllowedEmail($credentials['email'])) {
+            return back()->withErrors([
+                'email' => 'La connexion est réservée aux adresses @rescue.org, sauf l’adresse autorisée.',
+            ])->withInput($request->only('email'));
+        }
 
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
@@ -59,6 +108,18 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
+
+        if (! $this->isAllowedEmail($data['email'])) {
+            return back()->withErrors([
+                'email' => 'L’inscription est réservée aux adresses des utilisateurs de IRC.',
+            ])->withInput($request->except('password', 'password_confirmation'));
+        }
+
+        if ($this->isBlockedRegistrationEmail($data['email'])) {
+            return back()->withErrors([
+                'email' => 'Cette adresse e-mail n\'est pas autorisée à s\'inscrire.',
+            ])->withInput($request->except('password', 'password_confirmation'));
+        }
 
         $user = \App\Models\User::create([
             'name' => $data['name'],
@@ -106,7 +167,7 @@ class AuthController extends Controller
     {
         $user = Auth::user();
 
-        if (strtolower((string) $user->email) !== 'julius.kouame@rescue.org') {
+        if (! $this->canViewArticleRankings($user->email)) {
             abort(403);
         }
 
@@ -141,7 +202,7 @@ class AuthController extends Controller
     {
         $user = Auth::user();
 
-        if (strtolower((string) $user->email) !== 'julius.kouame@rescue.org') {
+        if (! $this->canViewArticleRankings($user->email)) {
             abort(403);
         }
 
@@ -206,9 +267,10 @@ class AuthController extends Controller
     {
         $user = Auth::user();
 
-        if (strtolower((string) $user->email) !== 'julius.kouame@rescue.org') {
+        if (! $this->canViewArticleRankings($user->email)) {
             abort(403);
         }
+
 
         $classements = DisposalArticle::with([
                 'lot',
@@ -267,11 +329,6 @@ class AuthController extends Controller
                 'value' => $user->phone,
                 'status' => !empty($user->phone),
             ],
-            [
-                'label' => 'Numéro CNI',
-                'value' => $user->cni_number,
-                'status' => !empty($user->cni_number),
-            ],
         ];
 
         $missingCount = collect($documents)->where('status', false)->count();
@@ -290,11 +347,11 @@ class AuthController extends Controller
 
         $alerts = [];
 
-        if (empty($user->phone) || empty($user->cni_number)) {
+        if (empty($user->phone)) {
             $alerts[] = [
                 'type' => 'warning',
                 'title' => 'Profil incomplet',
-                'message' => 'Ajoutez votre téléphone et votre numéro CNI pour faciliter la validation de vos offres.',
+                'message' => 'Ajoutez votre téléphone pour faciliter la validation de vos offres.',
                 'action_label' => 'Compléter mon profil',
                 'action_url' => route('profile.edit'),
             ];
@@ -341,7 +398,7 @@ class AuthController extends Controller
             ],
             [
                 'title' => 'Compléter vos coordonnées obligatoires',
-                'done' => !empty($user->phone) && !empty($user->cni_number),
+                'done' => !empty($user->phone),
                 'cta_label' => 'Compléter mon profil',
                 'cta_url' => route('profile.edit'),
             ],
@@ -383,14 +440,18 @@ class AuthController extends Controller
             'prenom' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,'.$user->id],
             'phone' => ['required', 'string', 'max:30'],
-            'cni_number' => ['nullable', 'string', 'max:100'],
         ]);
+
+        if (! $this->isAllowedEmail($data['email'])) {
+            return back()->withErrors([
+                'email' => 'L’adresse e-mail doit se terminer par @rescue.org, sauf l’adresse autorisée.',
+            ])->withInput();
+        }
 
         $user->name = $data['name'];
         $user->prenom = $data['prenom'];
         $user->email = $data['email'];
         $user->phone = $data['phone'];
-        $user->cni_number = $data['cni_number'] ?? $user->cni_number;
 
         // profile photo handling removed
 

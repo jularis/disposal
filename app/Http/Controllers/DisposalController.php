@@ -28,7 +28,9 @@ class DisposalController extends Controller
     public function index()
     {
         Session::forget('notify');
-        $data['res'] = DisposalLot::get();
+        $data['res'] = DisposalLot::where('statut', 'ACTIVE')
+            ->orderBy('date_cloture')
+            ->get();
 
         $data['pageTitle'] = 'Toutes les Ventes aux Enchères | IRC';
 
@@ -66,7 +68,9 @@ class DisposalController extends Controller
     {
         $data['res'] = array();
         Session::forget('notify');
-        $categ = DisposalLot::where('slug', $id)->first();
+        $categ = DisposalLot::where('slug', $id)
+            ->where('statut', 'ACTIVE')
+            ->firstOrFail();
 
         $data['res'] = DisposalArticle::where([['disposal_lots_id',$categ->id],['etat',1]])
         ->when(request()->emplacement, function ($query, $emplacement) {
@@ -90,7 +94,9 @@ class DisposalController extends Controller
         ->when(request()->nom, function ($query, $nom) {
             $query->where('nom', $nom);
         })
-        ->with('lot')->paginate(20)->withQueryString();
+        ->with('lot')
+        ->withMax('encherissements', 'encherisseur_offre')
+        ->paginate(20)->withQueryString();
 
         $data['pageTitle'] = $categ->name;
         return view('disposal.categorie',$data);
@@ -102,7 +108,10 @@ class DisposalController extends Controller
 
         $data['res'] = array();
 
-        $data['res'] = DisposalArticle::where('slug',$slug)->with('lot')->first();
+        $data['res'] = DisposalArticle::where('slug',$slug)
+            ->with('lot')
+            ->withMax('encherissements', 'encherisseur_offre')
+            ->first();
 
         if (!$data['res']) {
             abort(404);
@@ -115,18 +124,35 @@ class DisposalController extends Controller
 
     public function storeOffre(Request $request)
     {
-        //
+        $request->validate([
+            'id' => ['required', 'integer', 'exists:disposal_articles,id'],
+            'encherisseur_offre' => ['required', 'numeric'],
+            'encherisseur_qte' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $user = Auth::user();
+
+        $meilleureOffre = Encherissement::where('disposal_articles_id', $request->id)
+            ->max('encherisseur_offre');
+
+        if ($meilleureOffre !== null && (float) $request->encherisseur_offre <= (float) $meilleureOffre) {
+            $notify[] = [
+                'type' => 'warning',
+                'message' => 'Votre offre doit etre superieure au meilleur prix actuel de ' . number_format((float) $meilleureOffre, 0, ',', ' ') . ' FCFA.'
+            ];
+
+            return back()->with('notify', $notify);
+        }
+
         $enchere = new Encherissement();
-        $enchere->encherisseur_nom = $request->encherisseur_nom;
-        $enchere->encherisseur_prenom = $request->encherisseur_prenom;
-        $enchere->encherisseur_email = $request->encherisseur_email;
-        $enchere->encherisseur_contact = $request->encherisseur_contact;
+        $enchere->encherisseur_nom = $user->name;
+        $enchere->encherisseur_prenom = $user->prenom;
+        $enchere->encherisseur_email = $user->email;
+        $enchere->encherisseur_contact = $user->phone;
         $enchere->encherisseur_offre = $request->encherisseur_offre;
         $enchere->encherisseur_qte = $request->encherisseur_qte;
         $enchere->disposal_articles_id = $request->id;
-        if (Auth::check()) {
-            $enchere->user_id = Auth::id();
-        }
+        $enchere->user_id = $user->id;
         $enchere->save();
         if($enchere->id){
             $notify[] = [

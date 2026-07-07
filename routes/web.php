@@ -17,6 +17,7 @@ use App\Http\Controllers\EnrollController;
 use App\Http\Controllers\EntrepriseenergiesController;
 use App\Http\Controllers\CvthequesController;
 use App\Http\Controllers\DisposalController;
+use App\Http\Controllers\TirageDisposalController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -56,10 +57,19 @@ Route::resource('entreprises-energies', EntrepriseenergiesController::class);
 Route::resource('cvtheques', CvthequesController::class);
 
 Route::post('encherisseur/postule', [DisposalController::class, 'storeOffre'])
+    ->middleware('auth')
     ->name('encherisseur.offre');
 
 Route::get('disposal-categorie/{id}/{slug}', [DisposalController::class, 'detail']);
 Route::resource('disposal-categorie', DisposalController::class);
+
+Route::middleware('auth')->group(function () {
+    Route::get('tirage-disposal', [TirageDisposalController::class, 'index'])->name('tirage-disposal.index');
+    Route::get('tirage-disposal/telecharger', [TirageDisposalController::class, 'download'])->name('tirage-disposal.download');
+    Route::get('tirage-disposal/telecharger-pdf', [TirageDisposalController::class, 'downloadPdf'])->name('tirage-disposal.download-pdf');
+    Route::post('tirage-disposal', [TirageDisposalController::class, 'draw'])->name('tirage-disposal.draw');
+    Route::post('tirage-disposal/reset', [TirageDisposalController::class, 'reset'])->name('tirage-disposal.reset');
+});
 
 
 Route::get('login', [\App\Http\Controllers\AuthController::class, 'showLoginForm'])->name('login');

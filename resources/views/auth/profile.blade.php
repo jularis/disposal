@@ -53,11 +53,6 @@
                                     <input id="phone" type="text" class="form-control" name="phone" value="{{ old('phone', $user->phone) }}" required>
                                 </div>
 
-                                <div class="form-group">
-                                    <label for="cni_number">Numéro CNI</label>
-                                    <input id="cni_number" type="text" class="form-control" name="cni_number" value="{{ old('cni_number', $user->cni_number) }}">
-                                </div>
-
                                 {{-- profile photo removed --}}
 
                                 <div class="form-group">

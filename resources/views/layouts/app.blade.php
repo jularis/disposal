@@ -80,6 +80,29 @@
 .top-left li a {
     color: #fff;
 }
+
+.footer .theme-padding {
+    padding-top: 20px !important;
+    padding-bottom: 20px !important;
+}
+
+.footer .footer-widget {
+    margin-bottom: 10px;
+}
+
+.footer .footer-columns {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.footer .sub-footer {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.footer .copyright-bar p {
+    margin-bottom: 0;
+}
 </style>
 
 </head>

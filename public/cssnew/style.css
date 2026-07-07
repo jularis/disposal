@@ -637,6 +637,13 @@ line-height: 1;}
     background-color: #a94442;
     border-color: #a94442; 
 }
+.alert-danger,
+.alert-danger p,
+.alert-danger ul,
+.alert-danger li,
+.alert-danger a {
+    color: #fff;
+}
 .alert-warning {
     background-color: #8a6d3b;
     border-color: #8a6d3b; 
@@ -644,6 +651,13 @@ line-height: 1;}
 .alert-info {
     background-color: #31708f;
     border-color: #31708f; 
+}
+.alert-info,
+.alert-info p,
+.alert-info ul,
+.alert-info li,
+.alert-info a {
+    color: #fff !important;
 }
 /*newsletter*/
 .newsletter-form .input-group input{ background: #fff; padding-left: 0; border-left: 0;}

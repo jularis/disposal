@@ -100,7 +100,6 @@
 
                                         <?php
                                         use Carbon\Carbon;
-                                        use App\Models\Encherissement;
                                                         if(isset($res))
                                                         {
 
@@ -108,13 +107,6 @@
                                                             $dateButoir = Carbon::parse($res->lot->date_cloture);
                                                             $aujourdhui = Carbon::now();
                                                             $joursRestants = $aujourdhui->diffInDays($dateButoir);
-                                                            // $offre_eleve = $res->encherissements->orderby('encherisseur_offre','desc')->first();
-                                                            $offre_eleve = Encherissement::select('encherisseur_offre')-> where('disposal_articles_id',$res->id)->orderby('encherisseur_offre','desc')->first();
-                                                            if($offre_eleve){
-                                                                $montantBase = $offre_eleve->encherisseur_offre;
-                                                            }else{
-                                                                $montantBase = $res->prix;
-                                                            }
 
                                                         ?>
                                                                     <!-- Post List -->
@@ -296,6 +288,7 @@
                                                                                                 && !empty($currentUser->prenom)
                                                                                                 && !empty($currentUser->phone)
                                                                                                 && !empty($currentUser->email);
+                                                                                            $meilleureOffre = $res->encherissements_max_encherisseur_offre;
                                                                                             $canSubmitOffer = ($aujourdhui < $dateButoir) && $profileComplete;
                                                                                             $lockBidFields = !$canSubmitOffer;
                                                                                             $lockedFieldStyle = $lockBidFields ? 'background-color: #f5f5f5; cursor: not-allowed;' : '';
@@ -316,20 +309,22 @@
                                                                                           @endif
 
                                                                                           <div class="col-md-6">
-                                                                                            <label class="form-label fw-bold">Prix initial</label>
+                                                                                            <label class="form-label fw-bold">Meilleur prix actuel</label>
                                                                                             <div class="input-group">
-                                                                                          <div class="form-control input text-center" style="padding-top: 10px;background-color: #eeeeee;">{{ number_format($res->prix,0,""," ") }}</div>
-                                                                                          <span class="input-group-addon left" style="background-color: #eeeeee;"> FCFA</span>
-                                                                                          </div>
+                                                                                              <span class="input-group-addon left" style="background-color: #eeeeee;"><i class="fa fa-gavel"></i></span>
+                                                                                              <div class="form-control input text-center align-items-center" style="padding-top: 10px;">
+                                                                                                @if($meilleureOffre !== null)
+                                                                                                  {{ number_format((float) $meilleureOffre, 0, ',', ' ') }}
+                                                                                                @else
+                                                                                                  Aucune offre
+                                                                                                @endif
+                                                                                              </div>
+                                                                                              @if($meilleureOffre !== null)
+                                                                                                <span class="input-group-addon left" style="background-color: #eeeeee;">FCFA</span>
+                                                                                              @endif
+                                                                                            </div>
                                                                                           </div>
 
-                                                                                          <div class="col-md-6">
-                                                                                            <label class="form-label fw-bold">Meilleur Offre</label>
-                                                                                            <div class="input-group">
-                                                                                          <div class="form-control input text-center" style="padding-top: 10px;">{{ number_format($montantBase,0,""," ") }}</div>
-                                                                                          <span class="input-group-addon left" style="background-color: #eeeeee;"> FCFA</span>
-                                                                                          </div>
-                                                                                          </div>
                                                                                           <div class="col-md-6">
                                                                                             <label class="form-label fw-bold">Votre offre(Quantité)<sup style="color:#ff0000">*</sup></label>
                                                                                             <div class="input-group">
@@ -342,7 +337,7 @@
                                                                                             <input type="hidden" name="id" value="{{ $res->id }}">
                                                                                             <label class="form-label fw-bold">Votre offre(Montant)<sup style="color:#ff0000">*</sup></label>
                                                                                             <div class="input-group">
-                                                                                                <input type="text" inputmode="numeric" class="form-control input text-center" id="encherisseur_offre" name="encherisseur_offre" data-min="{{ $res->prix }}" required style="{{ $lockedFieldStyle }}" {{ $lockBidFields ? 'disabled' : '' }}>
+                                                                                                <input type="text" inputmode="numeric" class="form-control input text-center" id="encherisseur_offre" name="encherisseur_offre" required style="{{ $lockedFieldStyle }}" {{ $lockBidFields ? 'disabled' : '' }}>
                                                                                           <span class="input-group-addon left" style="background-color: #eeeeee;"> FCFA</span>
                                                                                           </div>
                                                                                           </div>
@@ -396,11 +391,11 @@
                                                                                               @if($aujourdhui < $dateButoir)
                                                                                                 @if($canSubmitOffer)
                                                                                                   <div class="col-md-12">
-                                                                                                   <button type="submit" class="btn btn-primary btn-lg btn-block">SOUMETTRE</button>
+                                                                                                   <button type="submit" class="btn btn-primary btn-lg btn-block">SOUMETTRE / RENCHERIR</button>
                                                                                                   </div>
                                                                                                 @elseif(!Auth::check())
                                                                                                   <div class="col-md-12">
-                                                                                                    <a href="{{ route('login') }}" class="btn btn-warning btn-lg btn-block">SE CONNECTER</a>
+                                                                                                    <a href="{{ route('login') }}" class="btn btn-warning btn-lg btn-block">CONNECTEZ-VOUS POUR ENCHÉRIR</a>
                                                                                                   </div>
                                                                                                 @else
                                                                                                   <div class="col-md-12">

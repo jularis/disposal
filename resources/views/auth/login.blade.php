@@ -3,6 +3,28 @@
 @section('title', 'Connexion')
 
 @section('content')
+<style>
+    .password-toggle-group .form-control {
+        border-right: 0;
+    }
+
+    .password-toggle {
+        cursor: pointer;
+        background: #fff;
+        color: #555;
+    }
+
+    .password-toggle:hover,
+    .password-toggle:focus {
+        color: #000;
+    }
+
+    .login-error-alert,
+    .login-error-alert ul,
+    .login-error-alert li {
+        color: #fff;
+    }
+</style>
 <div class="container" style="padding: 60px 0; min-height: 70vh; display: flex; align-items: center; justify-content: center;">
     <div class="row" style="width: 100%; display: flex; justify-content: center;">
         <div class="col-md-6">
@@ -11,7 +33,7 @@
 
                 <div class="panel-body">
                     @if ($errors->any())
-                        <div class="alert alert-danger">
+                        <div class="alert alert-danger login-error-alert">
                             <ul>
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
@@ -29,7 +51,12 @@
 
                         <div class="form-group">
                             <label for="password">Mot de passe</label>
-                            <input id="password" type="password" class="form-control" name="password" required>
+                            <div class="input-group password-toggle-group">
+                                <input id="password" type="password" class="form-control" name="password" required>
+                                <span class="input-group-addon password-toggle" role="button" tabindex="0" data-toggle-password="password" aria-label="Afficher le mot de passe" title="Afficher le mot de passe">
+                                    <i class="fa fa-eye" aria-hidden="true"></i>
+                                </span>
+                            </div>
                         </div>
 
                         <div class="form-group">
@@ -58,4 +85,35 @@
         </div>
     </div>
 </div>
+<script>
+    (function () {
+        function togglePassword(button) {
+            var input = document.getElementById(button.getAttribute('data-toggle-password'));
+            var icon = button.querySelector('i');
+
+            if (!input || !icon) {
+                return;
+            }
+
+            var showPassword = input.type === 'password';
+            input.type = showPassword ? 'text' : 'password';
+            icon.className = showPassword ? 'fa fa-eye-slash' : 'fa fa-eye';
+            button.setAttribute('aria-label', showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+            button.setAttribute('title', showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+        }
+
+        document.querySelectorAll('[data-toggle-password]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                togglePassword(button);
+            });
+
+            button.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    togglePassword(button);
+                }
+            });
+        });
+    })();
+</script>
 @endsection

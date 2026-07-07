@@ -3,6 +3,22 @@
 @section('title', 'Créer un compte')
 
 @section('content')
+<style>
+    .password-toggle-group .form-control {
+        border-right: 0;
+    }
+
+    .password-toggle {
+        cursor: pointer;
+        background: #fff;
+        color: #555;
+    }
+
+    .password-toggle:hover,
+    .password-toggle:focus {
+        color: #000;
+    }
+</style>
 <div class="container" style="padding: 60px 0;">
     <div class="row justify-content-center">
         <div class="col-md-6">
@@ -39,12 +55,22 @@
 
                         <div class="form-group">
                             <label for="password">Mot de passe</label>
-                            <input id="password" type="password" class="form-control" name="password" required>
+                            <div class="input-group password-toggle-group">
+                                <input id="password" type="password" class="form-control" name="password" required>
+                                <span class="input-group-addon password-toggle" role="button" tabindex="0" data-toggle-password="password" aria-label="Afficher le mot de passe" title="Afficher le mot de passe">
+                                    <i class="fa fa-eye" aria-hidden="true"></i>
+                                </span>
+                            </div>
                         </div>
 
                         <div class="form-group">
                             <label for="password-confirm">Confirmez le mot de passe</label>
-                            <input id="password-confirm" type="password" class="form-control" name="password_confirmation" required>
+                            <div class="input-group password-toggle-group">
+                                <input id="password-confirm" type="password" class="form-control" name="password_confirmation" required>
+                                <span class="input-group-addon password-toggle" role="button" tabindex="0" data-toggle-password="password-confirm" aria-label="Afficher le mot de passe" title="Afficher le mot de passe">
+                                    <i class="fa fa-eye" aria-hidden="true"></i>
+                                </span>
+                            </div>
                         </div>
 
                         <div class="form-group">
@@ -58,4 +84,35 @@
         </div>
     </div>
 </div>
+<script>
+    (function () {
+        function togglePassword(button) {
+            var input = document.getElementById(button.getAttribute('data-toggle-password'));
+            var icon = button.querySelector('i');
+
+            if (!input || !icon) {
+                return;
+            }
+
+            var showPassword = input.type === 'password';
+            input.type = showPassword ? 'text' : 'password';
+            icon.className = showPassword ? 'fa fa-eye-slash' : 'fa fa-eye';
+            button.setAttribute('aria-label', showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+            button.setAttribute('title', showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+        }
+
+        document.querySelectorAll('[data-toggle-password]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                togglePassword(button);
+            });
+
+            button.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    togglePassword(button);
+                }
+            });
+        });
+    })();
+</script>
 @endsection
